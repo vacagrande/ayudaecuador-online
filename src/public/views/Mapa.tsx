@@ -28,6 +28,13 @@ function Legend() {
   );
 }
 
+/** Con un botón y no un enlace: el # ya dice en qué página está. */
+function toList() {
+  const list = document.getElementById('mapa-lista');
+  list?.focus({ preventScroll: true });
+  list?.scrollIntoView({ block: 'start' });
+}
+
 export default function Mapa({ near, initial }: { near: Near; initial: LayerId }) {
   const layers = useLayers();
   const mapMode = useMapMode();
@@ -54,6 +61,15 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
   const offMap = hasPoints ? sorted!.filter((i) => !i.point).length : 0;
   const closed = active === 'vias' ? sorted?.filter((i) => i.state?.tone === 'danger').length ?? 0 : 0;
   const rest = (sorted?.length ?? 0) - closed;
+  const hiddenClosed = active === 'vias' && hasPoints ? sorted!.filter((i) => !i.point && i.state?.tone === 'danger').length : 0;
+  const notice = offMap > 0 && (
+    <p className="pub-map__missing">
+      <strong>
+        {offMap} de {sorted!.length} no {offMap === 1 ? 'sale' : 'salen'} en el mapa{hiddenClosed > 0 && ` (${hiddenClosed} ${hiddenClosed === 1 ? 'cerrada' : 'cerradas'})`}.
+      </strong>{' '}
+      <button type="button" className="pub-link" onClick={toList}>Mira la lista</button>
+    </p>
+  );
 
   const map = (
     <MapPanel
@@ -68,6 +84,7 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
       primaryAction
       startOpen={!resolveDataSaverActive()}
       legend={active === 'vias' && hasPoints ? <Legend /> : undefined}
+      notice={notice}
     />
   );
 
@@ -116,7 +133,7 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
 
       <section className="pub-stack" aria-labelledby="mapa-lista">
         <div className="pub-stack" style={{ gap: '0.375rem' }}>
-          <h2 className="pub-h2" id="mapa-lista" aria-live="polite">
+          <h2 className="pub-h2" id="mapa-lista" tabIndex={-1} aria-live="polite">
             {spec.label}{province ? ` en ${province}` : near.at && hasPoints ? ' cerca de ti' : ''}
           </h2>
           {active === 'vias' && !!sorted?.length && (
@@ -126,8 +143,7 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
           {(active === 'albergues' || active === 'necesidades') && !!sorted?.length && !hasPoints && <p className="pub-item__meta pub-prose">{NO_POINT}</p>}
           {mode !== 'none' && hasPoints && (
             <p className="pub-item__meta">
-              {active === 'vias' ? 'La línea marca el tramo que nombra la fuente, no el punto exacto del daño. ' : 'Al llegar, confirma con la dirección escrita. '}
-              {offMap > 0 && `${offMap} ${offMap === 1 ? 'lugar no tiene' : 'lugares no tienen'} punto exacto: ${offMap === 1 ? 'está' : 'están'} solo en la lista.`}
+              {active === 'vias' ? 'La línea marca el tramo que nombra la fuente, no el punto exacto del daño.' : 'Al llegar, confirma con la dirección escrita.'}
             </p>
           )}
           {mode !== 'none' && active === 'alertas' && sorted?.some((i) => i.zone || i.area) && <p className="pub-item__meta">Elige una alerta para ver su zona en el mapa.</p>}

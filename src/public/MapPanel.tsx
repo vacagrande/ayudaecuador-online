@@ -65,6 +65,8 @@ interface MapPanelProps {
   startOpen?: boolean;
   /** Qué significa cada punto. Va junto al mapa, siempre a la vista. */
   legend?: ReactNode;
+  /** Lo que el mapa no muestra. Va encima, para que nadie crea que el mapa lo dice todo. */
+  notice?: ReactNode;
 }
 
 export const MapPanel = (props: MapPanelProps) => <MapBoundary><Panel {...props} /></MapBoundary>;
@@ -74,7 +76,7 @@ export const MapPanel = (props: MapPanelProps) => <MapBoundary><Panel {...props}
  * Una vez creado se esconde en vez de destruirse.
  */
 function Panel({
-  mode, items, from, fit, province, selected, onSelect, label, primaryAction, startOpen = false, legend,
+  mode, items, from, fit, province, selected, onSelect, label, primaryAction, startOpen = false, legend, notice,
 }: MapPanelProps) {
   const [open, setOpen] = useState(startOpen);
   const [made, setMade] = useState(startOpen);
@@ -110,6 +112,7 @@ function Panel({
   return (
     <div className="pub-split__map pub-stack" hidden={mode === 'tap' && !points.length && !zoned && !routed}>
       {!startOpen && toggle}
+      {visible && notice}
       {(mode === 'side' || made) && (
         <div className="pub-map" role="region" aria-label={label} hidden={!visible}>
           <div className="pub-map__canvas">

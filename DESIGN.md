@@ -97,7 +97,7 @@ Compartidos por Donar y Mapa:
 - **Manda la dirección escrita.** «Cómo llegar» usa la dirección, no las coordenadas, y se avisa que los puntos son aproximados.
 - **Límites solo con una provincia elegida:** en negro al 50 % y fino, para contrastar con el agua sin tapar los puntos. Las parroquias salen punteadas al acercar. Al tocar, dice el cantón y la parroquia. Se descarga solo esa provincia, y si falla el mapa sigue igual.
 - **Zona de una alerta:** al elegirla, se pinta en ámbar el cantón o la parroquia que nombra la fuente. Si no nombra ninguno, va la provincia entera y se dice. Siempre se avisa que lo que queda sin color también puede tener riesgo.
-- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista y se dice.
+- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista, y se avisa encima del mapa: cuántos faltan y, en las vías, cuántas están cerradas.
 - **El mapa es de OpenStreetMap,** sin clave ni costo. Google Maps solo se usa en enlaces, como «Cómo llegar».
 - **Si el mapa falla,** queda la lista y desaparece el botón.
 

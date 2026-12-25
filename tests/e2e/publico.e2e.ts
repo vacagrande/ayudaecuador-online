@@ -179,6 +179,15 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
     await page.evaluate(() => window.scrollTo(0, 0));
     expect((await page.locator('.leaflet-container').boundingBox())!.y).toBeLessThan(page.viewportSize()!.height / 2);
   }
+  // Lo que no tiene punto se avisa encima del mapa, y el aviso lleva a la lista
+  await page.getByLabel('Provincia', { exact: true }).selectOption('');
+  const faltan = page.getByText(/^\d+ de \d+ no salen en el mapa \(\d+ cerradas?\)\.$/);
+  await expect(faltan).toBeVisible();
+  expect((await faltan.boundingBox())!.y).toBeLessThan((await page.locator('.leaflet-container').boundingBox())!.y);
+  await page.getByRole('button', { name: 'Mira la lista' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Vías afectadas' })).toBeFocused();
+  await expect(page).toHaveURL(/#necesidades$/);
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   await expect(page.locator('.leaflet-tile-loaded').first()).toBeAttached();
 
   // Los límites: solo los de la provincia elegida
