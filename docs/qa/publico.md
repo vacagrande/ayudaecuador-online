@@ -73,8 +73,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#provincias`
-- **Pasos:** abrir «Tu provincia» y elegir Manabí, con un pronóstico y una alerta del INAMHI vigentes. Abrir la lista de cantones por debajo del nivel medio. Cambiar a Loja, donde no hay alerta. Repetir con un pronóstico vencido y sin pronóstico.
-- **Resultado esperado:** primero sale la alerta del INAMHI y después el pronóstico de hoy y mañana, con los cantones agrupados por nivel y el rango de milímetros de cada nivel. Junto al dato dice «Es un pronóstico, no una alerta oficial» y que poca lluvia no significa que no haya peligro. Están los enlaces a Open-Meteo y a su licencia. En Loja no sale la alerta. Con el pronóstico vencido o sin él, la sección no aparece.
+- **Pasos:** abrir «Tu provincia» y elegir Manabí, con un pronóstico y una alerta del INAMHI vigentes. Abrir la lista de cantones por debajo del nivel medio. Cambiar a Loja, donde no hay alerta. Repetir con un pronóstico vencido y sin pronóstico. Volver a Manabí con todos sus cantones, y otra vez sin los límites de la provincia.
+- **Resultado esperado:** primero sale la alerta del INAMHI y después el pronóstico de hoy y mañana, con los cantones agrupados por nivel y el rango de milímetros de cada nivel. Junto al dato dice «Es un pronóstico, no una alerta oficial» y que poca lluvia no significa que no haya peligro. Están los enlaces a Open-Meteo y a su licencia. En Loja no sale la alerta. Con el pronóstico vencido o sin él, la sección no aparece. Con todos los cantones, cada día trae su mapa encima de la lista, pintado por nivel. Si falta el dato de un cantón o no llegan los límites, no hay mapa y queda la lista.
 
 ## PUB-09 · Contar que ayudé
 
@@ -147,3 +147,15 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Cubre:** `#vias`
 - **Pasos:** en «Vías afectadas», elegir Esmeraldas y la vía Esmeraldas – Quinindé. En el celular, mostrar el mapa. Repetir sin señal para el archivo de las carreteras.
 - **Resultado esperado:** la ficha dice «Carretera: E20». El mapa dibuja la E20 dentro de Esmeraldas, tenue y con la leyenda «Carretera E20 (OpenStreetMap)», y dice que el tramo afectado está en la lista. Solo se descarga el archivo de Esmeraldas. Sin ese archivo, la vía sigue en la lista con su número, sin la línea y sin errores.
+
+## PUB-23 · Página no encontrada
+
+- **Rol:** visitante
+- **Pasos:** abrir una dirección que no existe y un hash desconocido. Tocar «Pedir ayuda»; volver a la 404 y tocar «Ver el mapa de la emergencia».
+- **Resultado esperado:** la dirección inexistente responde HTTP 404 y muestra «No encontramos esta página», «Pedir ayuda» y el mapa a la vista, con el 911 en la cabecera. El hash desconocido muestra la misma página. «Pedir ayuda» abre `#ayuda` y «Ver el mapa de la emergencia» abre `#mapa`.
+
+## PUB-24 · Archivos para Google
+
+- **Rol:** visitante
+- **Pasos:** pedir `/robots.txt`, `/sitemap.xml` y la portada; revisar las etiquetas de la portada.
+- **Resultado esperado:** `robots.txt` responde 200 como texto y `sitemap.xml` como XML real, no como HTML. El sitemap solo lista la portada con la dirección completa y `robots.txt` no nombra la API ni el panel. La portada tiene `canonical` y `og:url` a `https://app.ayudaecuador.online/` y no lleva `noindex`.
