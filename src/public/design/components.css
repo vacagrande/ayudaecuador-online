@@ -167,6 +167,11 @@ h3 + .pub-item__detail { padding-top: var(--pub-s2); }
 
 /* Campos */
 .pub-field { display: grid; gap: var(--pub-s2); }
+/* Lo que el mapa no muestra. Al ir a la lista, la cabecera fija no la tapa. */
+.pub-map__missing { font-size: var(--pub-t-meta); line-height: 1.3; }
+/* El área para tocar sigue siendo de 48 px, sin separar las líneas del texto. */
+.pub-map__missing .pub-link { font-size: inherit; margin-block: -0.8rem; }
+#mapa-lista { scroll-margin-top: calc(var(--pub-header) + 1rem); }
 .pub-legend { display: block; font-size: 1.375rem; line-height: 1.25; font-weight: 750; letter-spacing: -0.005em; }
 .pub fieldset > .pub-legend { margin-bottom: var(--pub-s3); }
 .pub-label { font-size: var(--pub-t-body); font-weight: 700; }
@@ -268,12 +273,14 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-pin { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2px solid #fff; border-radius: 50%; color: #fff; box-shadow: 0 1px 4px rgb(14 23 38 / 0.45); font: 800 1rem/1 var(--pub-font); cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); }
 .pub-pin--center { background: #0a4a9e; }
 .pub-pin--closed { background: #c4161c; }
-.pub-pin--trouble { background: #ffffff; color: #7a4b00; border-color: #7a4b00; }
+.pub-pin--trouble { background: #f08c00; color: #0e1726; }
 .pub-pin--group { width: 2.75rem; height: 2.75rem; border-width: 3px; font-size: 1.125rem; }
 .pub-pin--on { width: 3.25rem; height: 3.25rem; border: 3px solid #0e1726; background: #ffc91f; color: #0e1726; }
 .pub-pin-me { display: block; width: 1.25rem; height: 1.25rem; border: 4px solid #fff; border-radius: 50%; background: #0e1726; box-shadow: 0 1px 4px rgb(14 23 38 / 0.5); }
 /* La ficha ocupa su propio espacio: el mapa se encoge y conserva el centro, así nunca tapa el punto elegido. */
 .pub-map__canvas { flex: 1; min-height: 0; }
+/* El fondo se apaga un poco para que manden los puntos y las vías. */
+.pub-map .leaflet-tile-pane { filter: saturate(0.4) contrast(0.9) brightness(1.06); }
 .pub-map__stack { display: flex; flex-direction: column; height: 100%; }
 .pub-map-place .leaflet-popup-content-wrapper { border-radius: var(--pub-r-control); background: #ffffff; color: #0e1726; }
 .pub-map-place .leaflet-popup-tip { background: #ffffff; }
@@ -286,6 +293,11 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-place--tight .pub-select svg { right: 0.6rem; }
 .pub-place--tight > .pub-btn { min-height: 3.5rem; padding-inline: 0.5rem; }
 .pub-place--tight > [role='alert'] { grid-column: 1 / -1; grid-row: 2; }
+.pub-map__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pub-s2) var(--pub-s4); }
+.pub-map__foot:empty { display: none; }
+.pub-legend { display: flex; flex-wrap: wrap; gap: var(--pub-s2) var(--pub-s4); font-size: var(--pub-t-meta); }
+.pub-legend li { display: inline-flex; align-items: center; gap: var(--pub-s2); }
+.pub-legend .pub-pin { width: 1.5rem; height: 1.5rem; font-size: 0.875rem; cursor: default; }
 .pub-map__note { position: absolute; inset: 1rem 1rem auto; padding: var(--pub-s3) var(--pub-s4); border: 1px solid var(--pub-line); border-radius: var(--pub-r-control); background: var(--pub-ground); font-weight: 600; }
 
 /* Portada, más abajo */
@@ -380,6 +392,18 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
   .pub-bar { display: none; }
 }
 @media (min-width: 70rem) { .pub-nav { gap: var(--pub-s5); } }
+@media (max-width: 1023px) {
+  /* En el teléfono el mapa manda: los filtros en una fila que se desliza y el mapa enseguida. */
+  .pub-mapa { gap: var(--pub-s3); }
+  .pub-mapa .pub-split__side { gap: var(--pub-s3); min-width: 0; }
+  .pub-mapa .pub-h1 { font-size: var(--pub-t-h2); }
+  .pub-mapa .pub-layers__legend, .pub-mapa .pub-place--tight .pub-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pub-mapa .pub-field { min-width: 0; }
+  .pub-mapa .pub-layers { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--pub-s4)); padding: 4px var(--pub-s4); scrollbar-width: none; }
+  .pub-mapa .pub-layer { flex: none; }
+  .pub-mapa .pub-map { height: 54dvh; min-height: 18rem; }
+  .pub-mapa > section { margin-top: var(--pub-s4); }
+}
 @media (max-width: 63.99rem) {
   .pub--bar { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
   .pub--bar .pub-item { scroll-margin-bottom: 6rem; }
@@ -411,6 +435,8 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
   .pub-split--map .pub-split__side { position: static; }
   .pub-split--map .pub-split__map { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: calc(var(--pub-header) + 1.5rem); }
 .pub-map { position: relative; height: calc(100dvh - var(--pub-header) - 3rem); }
+.pub-mapa .pub-map { height: calc(100dvh - var(--pub-header) - 6rem); }
+.pub-mapa .pub-split__map:has(.pub-map__missing) .pub-map { height: calc(100dvh - var(--pub-header) - 10rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

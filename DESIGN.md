@@ -89,13 +89,15 @@ Compartidos por Donar y Mapa:
 
 - **Una capa a la vez**, con su cantidad calculada de los datos cargados. La provincia filtra todas.
 - **Lista y mapa van juntos:** elegir en uno muestra lo mismo en el otro.
-- **Pantalla grande:** lista a la izquierda, mapa fijo a la derecha. **Teléfono:** lista, con el botón «Ver mapa» encima. El mapa no se descarga hasta tocarlo, para cuidar datos.
-- **Puntos:** azul, centro; rojo, vía cerrada; blanco, vía con problemas; amarillo y más grande, el elegido. Cambian también de dibujo, no solo de color.
+- **Pantalla grande:** lista a la izquierda, mapa fijo a la derecha. **Teléfono:** el mapa arriba, en la primera pantalla, con los filtros en una fila que se desliza, y la lista debajo. En `#mapa` ya sale abierto. Con el ahorro de datos activo, y en las demás páginas, espera un toque en «Ver mapa».
+- **Puntos:** azul, centro; rojo, vía cerrada; naranja, vía con problemas; amarillo y más grande, el elegido. Cambian también de dibujo, no solo de color. En las vías, la leyenda va junto al mapa.
+- **Orden de las capas:** primero lo que pone en riesgo: vías, alertas, albergues, centros y necesidades. `#mapa` abre en las vías.
+- **Fondo apagado,** para que manden los puntos y las vías.
 - **Grupos:** los puntos que se taparían se juntan con su número. Al tocar, el mapa se acerca.
 - **Manda la dirección escrita.** «Cómo llegar» usa la dirección, no las coordenadas, y se avisa que los puntos son aproximados.
 - **Límites solo con una provincia elegida:** en negro al 50 % y fino, para contrastar con el agua sin tapar los puntos. Las parroquias salen punteadas al acercar. Al tocar, dice el cantón y la parroquia. Se descarga solo esa provincia, y si falla el mapa sigue igual.
 - **Zona de una alerta:** al elegirla, se pinta en ámbar el cantón o la parroquia que nombra la fuente. Si no nombra ninguno, va la provincia entera y se dice. Siempre se avisa que lo que queda sin color también puede tener riesgo.
-- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista y se dice.
+- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista, y se avisa encima del mapa: cuántos faltan y, en las vías, cuántas están cerradas.
 - **El mapa es de OpenStreetMap,** sin clave ni costo. Google Maps solo se usa en enlaces, como «Cómo llegar».
 - **Si el mapa falla,** queda la lista y desaparece el botón.
 
