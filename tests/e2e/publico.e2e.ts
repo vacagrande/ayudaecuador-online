@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
+import { readCantonPoints } from '../../server/rainForecast.ts';
 import { LOPDP_CONSENT_VERSION } from '../../src/types/consent.ts';
+import { PUBLIC_ORIGIN } from '../../src/lib/publicSite.ts';
 import { expect, test } from './soporte/base.ts';
 import { CENTRO, crearCentro, llenarPedido, NOMBRE_CENTRO, pedidos, PRIVADO, publicarAyuda, subirFoto } from './soporte/datos.ts';
 
@@ -324,6 +326,10 @@ test('PUB-22 · Ver la lluvia prevista en mi provincia', async ({ page, abrir })
   await expect(seccion.getByRole('link', { name: /^Open-Meteo/ })).toHaveAttribute('href', 'https://open-meteo.com/');
   await expect(seccion.getByRole('link', { name: /^CC BY 4.0/ })).toBeVisible();
 
+  // Con un cantón sin dato no hay mapa: solo queda la lista
+  const mapas = page.getByRole('img', { name: /^Mapa de la lluvia prevista/ });
+  await expect(mapas).toHaveCount(0);
+
   // La alerta oficial va antes que el pronóstico, y en otra provincia no sale
   const oficial = seccion.getByText('Primero, la alerta oficial del INAMHI');
   await expect(oficial).toBeVisible();
@@ -342,6 +348,26 @@ test('PUB-22 · Ver la lluvia prevista en mi provincia', async ({ page, abrir })
     await expect(page.getByRole('heading', { name: 'Zonas expuestas a El Niño en Manabí' })).toBeVisible();
     await expect(titulo).toHaveCount(0);
   }
+
+  // Con todos los cantones, cada día trae su mapa encima de la lista
+  const manabi = readCantonPoints('public/geo/cantones.geojson').filter((c) => c.province === 'Manabí');
+  const dia = (n: number, nivel: (nombre: string) => string | null) => ({ date: fecha(n), cantons: manabi.map((c) => canton('Manabí', c.name, 0, nivel(c.name))) });
+  datos = { ...pronostico, days: [dia(0, (n) => (n === 'Chone' ? 'muy_alto' : n === 'Jama' ? 'alto' : null)), dia(1, () => 'medio')] };
+  await page.reload();
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
+  await expect(mapas).toHaveCount(2);
+  const hoy = page.getByRole('img', { name: 'Mapa de la lluvia prevista en Manabí, hoy: muy alta en 1 cantón, alta en 1 cantón. La lista de abajo dice cuáles.' });
+  await expect(hoy).toBeVisible();
+  await expect(hoy.locator('.pub-rain--muy_alto')).toHaveCount(1);
+  await expect(seccion.getByText('En gris, los cantones por debajo del nivel medio.')).toHaveCount(1);
+  expect((await hoy.boundingBox())!.y).toBeLessThan((await seccion.getByText(/^Lluvia muy alta/).boundingBox())!.y);
+
+  // Sin los límites de la provincia queda la lista
+  await page.route('**/geo/parroquias/**', (r) => r.abort());
+  await page.reload();
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
+  await expect(seccion.getByText(/^Lluvia muy alta/)).toBeVisible();
+  await expect(mapas).toHaveCount(0);
 });
 
 test('PUB-09 · Contar que ayudé', async ({ page, app, abrir }) => {
@@ -648,4 +674,51 @@ test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }) => {
   await expect(troncal).toHaveCount(1);
   expect([...new Set(pedidas)]).toEqual(['08.geojson']);
   await expect(page.getByText('Dice qué carretera es. El tramo afectado está en la lista.')).toBeVisible();
+});
+
+test('PUB-23 · Página no encontrada', async ({ page, app, vigilante }) => {
+  vigilante.permitir(/^404 GET \/esta-pagina-no-existe$/);
+  const response = await page.goto(`${app.url}/esta-pagina-no-existe`);
+  expect(response?.status()).toBe(404);
+  expect(response?.headers()['x-robots-tag']).toBe('noindex, follow');
+  await expect(page.getByRole('heading', { level: 1, name: 'No encontramos esta página' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: /911/ })).toHaveAttribute('href', 'tel:911');
+  await expect(page.getByRole('link', { name: /^Pedir ayuda/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver el mapa de la emergencia' })).toBeVisible();
+
+  await page.getByRole('link', { name: /^Pedir ayuda/ }).click();
+  await expect(page).toHaveURL(`${app.url}/#ayuda`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Necesito ayuda' })).toBeVisible();
+
+  await page.goto(`${app.url}/#ruta-que-no-existe`);
+  await expect(page.getByRole('heading', { level: 1, name: 'No encontramos esta página' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver el mapa de la emergencia' }).click();
+  await expect(page).toHaveURL(`${app.url}/#mapa`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mapa de la emergencia' })).toBeVisible();
+});
+
+test('PUB-24 · Archivos para Google', async ({ app }) => {
+  const robots = await fetch(`${app.url}/robots.txt`);
+  expect(robots.status).toBe(200);
+  expect(robots.headers.get('content-type')).toMatch(/^text\/plain/);
+  const robotsBody = await robots.text();
+  expect(robotsBody).toContain('User-agent: *');
+  expect(robotsBody).toContain('Allow: /');
+  expect(robotsBody).toContain(`Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml`);
+  expect(robotsBody).not.toMatch(/\/(?:api|panel|auth|r\/)/i);
+
+  const sitemap = await fetch(`${app.url}/sitemap.xml`);
+  expect(sitemap.status).toBe(200);
+  expect(sitemap.headers.get('content-type')).toMatch(/^application\/xml/);
+  const sitemapBody = await sitemap.text();
+  expect(sitemapBody.match(/<loc>([^<]+)<\/loc>/g)).toEqual([`<loc>${PUBLIC_ORIGIN}/</loc>`]);
+  expect(sitemapBody).not.toMatch(/\/api\/|\/panel|#/);
+
+  const home = await fetch(`${app.url}/`);
+  expect(home.status).toBe(200);
+  expect(home.headers.get('x-robots-tag')).toBeNull();
+  const html = await home.text();
+  expect(html).toContain(`<link rel="canonical" href="${PUBLIC_ORIGIN}/" />`);
+  expect(html).toContain(`<meta property="og:url" content="${PUBLIC_ORIGIN}/" />`);
+  expect(html).not.toContain('content="noindex');
 });
