@@ -597,7 +597,11 @@ test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }, info) => 
   const elegir = async () => {
     await page.getByLabel('Provincia', { exact: true }).selectOption('Esmeraldas');
     const lista = page.getByRole('region', { name: 'Vías afectadas en Esmeraldas' });
-    await lista.getByRole('button', { name: /Esmeraldas.+Quinindé \(E20\)/ }).click();
+    // Los cierres van primero: con muchos, esta vía queda más abajo
+    const fila = lista.getByRole('button', { name: /Esmeraldas.+Quinindé \(E20\)/ });
+    await expect(lista.getByRole('listitem').first()).toBeVisible();
+    while (!await fila.count()) await lista.getByRole('button', { name: /^Ver más/ }).click();
+    await fila.click();
     await expect(lista.locator('p', { hasText: 'Carretera:' })).toHaveText('Carretera: E20');
     if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
