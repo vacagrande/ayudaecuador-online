@@ -6,8 +6,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#`
-- **Pasos:** abrir la web. Tocar cada una de las tres opciones, «Dónde hay ayuda» y el mapa, y volver al inicio cada vez.
-- **Resultado esperado:** se ve «¿Qué necesitas?» con «Necesito ayuda», «Quiero donar» y «Reportar». Cada opción abre su página. El 911 está siempre a la vista. La situación del país carga al bajar.
+- **Pasos:** abrir la web. Tocar cada una de las tres opciones, «Consultar mi pedido», «Dónde hay ayuda» y, en el menú, «Mapa» y «Tu provincia». Volver al inicio cada vez.
+- **Resultado esperado:** se ve «¿Qué necesitas?» con «Necesito ayuda», «Quiero donar» y «Reportar». Cada opción abre su página. El 911 está siempre a la vista. En el teléfono el menú está abajo y desaparece al llenar un formulario; en pantalla grande está arriba. La situación del país carga cuando está por verse.
 
 ## PUB-02 · Pedir ayuda
 
