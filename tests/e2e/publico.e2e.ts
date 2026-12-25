@@ -430,6 +430,12 @@ test('PUB-12 · Información para todos', async ({ page, abrir }) => {
   await expect(page.getByRole('list', { name: 'Resumen de Ecuador' })).toBeVisible();
   await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   await expect(page.getByRole('list', { name: 'Resumen de Manabí' })).toBeVisible();
+  // Las vías y alertas que revisó el equipo también cuentan, aunque no tengan un punto en el mapa
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Esmeraldas');
+  await expect(page.locator('#vias').getByRole('heading', { name: /Camarones/ }).first()).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Resumen de Esmeraldas' }).getByText(/^\d+ vías afectadas$/)).toBeVisible();
+  await expect(page.getByText(/no salen? en este mapa porque la fuente no da el lugar exacto/)).toBeVisible();
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   // La lista oficial de zonas expuestas dice también a qué parroquias se refiere
   await expect(page.getByRole('heading', { name: 'Zonas expuestas a El Niño en Manabí' })).toBeVisible();
   await page.getByText('Ver los 22 cantones y sus parroquias').click();
