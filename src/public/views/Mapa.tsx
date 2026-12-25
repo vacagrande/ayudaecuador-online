@@ -7,16 +7,26 @@ import { useOnlineStatus } from '../../components/PWAInstallButton';
 import { MapPanel, useMapMode } from '../MapPanel';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
+import { resolveDataSaverActive } from '../../lib/dataSaver';
 import { ECUADOR_PROVINCES } from '../../types/sitedeck';
 
 const NO_POINT = 'No tenemos su punto exacto en el mapa. Búscalos por ciudad y provincia.';
 const LAYERS: { id: LayerId; label: string; note: string; empty: string }[] = [
-  { id: 'centros', label: 'Centros de donación', note: '', empty: 'No tenemos centros en esta provincia.' },
-  { id: 'albergues', label: 'Albergues', note: 'No sabemos si todavía hay espacio.', empty: 'No tenemos albergues confirmados aquí.' },
   { id: 'vias', label: 'Vías afectadas', note: 'Una vía puede abrirse o cerrarse en cualquier momento. Confirma antes de viajar.', empty: 'No tenemos vías cerradas registradas aquí. Confirma antes de viajar.' },
   { id: 'alertas', label: 'Alertas', note: 'Cubren zonas amplias, no un punto exacto.', empty: 'No tenemos alertas registradas aquí.' },
+  { id: 'albergues', label: 'Albergues', note: 'No sabemos si todavía hay espacio.', empty: 'No tenemos albergues confirmados aquí.' },
+  { id: 'centros', label: 'Centros de donación', note: '', empty: 'No tenemos centros en esta provincia.' },
   { id: 'necesidades', label: 'Lo que se necesita', note: '', empty: 'No tenemos pedidos registrados aquí.' },
 ];
+
+function Legend() {
+  return (
+    <ul className="pub-legend" aria-label="Qué significa cada punto">
+      <li><span className="pub-pin pub-pin--closed" aria-hidden="true">×</span> Cerrada</li>
+      <li><span className="pub-pin pub-pin--trouble" aria-hidden="true">!</span> Con problemas</li>
+    </ul>
+  );
+}
 
 export default function Mapa({ near, initial }: { near: Near; initial: LayerId }) {
   const layers = useLayers();
@@ -56,11 +66,13 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
       onSelect={setSelected}
       label={`Mapa: ${spec.label.toLowerCase()}`}
       primaryAction
+      startOpen={!resolveDataSaverActive()}
+      legend={active === 'vias' && hasPoints ? <Legend /> : undefined}
     />
   );
 
   return (
-    <div className={`pub-split${mode === 'side' ? ' pub-split--map' : ''}`}>
+    <div className={`pub-split pub-mapa${mode === 'side' ? ' pub-split--map' : ''}`}>
       <div className="pub-split__side pub-stack pub-stack--loose">
         <h1 className="pub-h1" tabIndex={-1}>{mode === 'none' ? 'Datos de la emergencia' : 'Mapa de la emergencia'}</h1>
         <fieldset className="pub-field">
@@ -99,7 +111,7 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
         />
       </div>
 
-      {/* En el teléfono el botón del mapa va antes de la lista; en pantalla grande, el orden del teclado es lista y luego mapa. */}
+      {/* En el teléfono el mapa va antes de la lista; en pantalla grande, el orden del teclado es lista y luego mapa. */}
       {mode === 'tap' && map}
 
       <section className="pub-stack" aria-labelledby="mapa-lista">
