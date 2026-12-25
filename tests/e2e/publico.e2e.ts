@@ -9,7 +9,7 @@ const PAGINAS = {
   provincias: 'Tu provincia', 'ya-ayude': 'Ya ayudé', muro: 'Así estamos ayudando', 'quienes-somos': /./, terminos: 'Términos de uso', privacidad: 'Política de privacidad',
 } as const;
 
-test('PUB-01 · Portada', async ({ page, abrir }) => {
+test('PUB-01 · Portada', async ({ page, abrir }, info) => {
   await abrir();
   const opciones = page.getByRole('navigation', { name: 'Qué quieres hacer' });
   for (const [enlace, titulo] of [
@@ -18,7 +18,9 @@ test('PUB-01 · Portada', async ({ page, abrir }) => {
     [opciones.getByRole('link', { name: /^Reportar/ }), 'Reportar'],
     [page.getByRole('main').getByRole('link', { name: /^Consultar mi pedido/ }), 'Consultar mi pedido'],
     [page.getByRole('main').getByRole('link', { name: /^Dónde hay ayuda/ }), 'Dónde hay ayuda'],
-    [page.getByRole('main').getByRole('link', { name: /^Ver el mapa de la emergencia/ }), 'Mapa de la emergencia'],
+    // En el teléfono están en el menú de abajo; en pantalla grande, en el de arriba
+    [page.getByRole('link', { name: 'Mapa', exact: true }), 'Mapa de la emergencia'],
+    [page.getByRole('link', { name: 'Tu provincia', exact: true }), 'Tu provincia'],
   ] as const) {
     await enlace.click();
     await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();
@@ -26,10 +28,17 @@ test('PUB-01 · Portada', async ({ page, abrir }) => {
     await page.getByRole('banner').getByRole('link', { name: /^ayudaecuador/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: '¿Qué necesitas?' })).toBeVisible();
   }
+  // El menú de abajo es solo del teléfono, y se quita al llenar un formulario
+  const menu = page.getByRole('navigation', { name: 'Menú' });
+  await expect(menu).toBeVisible({ visible: info.project.name === 'celular' });
+  if (info.project.name === 'celular') await expect(menu.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
   const situacion = page.getByRole('region', { name: 'Cómo está la situación' });
   await situacion.scrollIntoViewIfNeeded();
   await expect(situacion.getByText('Cargando…')).toBeHidden();
   await expect(situacion.getByRole('link').first()).toBeVisible();
+  await opciones.getByRole('link', { name: /^Necesito ayuda/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Necesito ayuda' })).toBeVisible();
+  await expect(menu).toBeHidden();
 });
 
 test('PUB-02 · Pedir ayuda', async ({ page, app, abrir }) => {
@@ -380,7 +389,7 @@ test('PUB-11 · Enlaces directos y botón Atrás', async ({ page, abrir }) => {
   await abrir();
   await pie.getByRole('link', { name: 'Así estamos ayudando' }).click();
   await titulo('Así estamos ayudando');
-  await pie.getByRole('link', { name: 'Tu provincia' }).click();
+  await page.getByRole('link', { name: 'Tu provincia', exact: true }).click();
   await titulo('Tu provincia');
   await page.goBack();
   await titulo('Así estamos ayudando');
