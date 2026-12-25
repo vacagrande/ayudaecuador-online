@@ -162,7 +162,7 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/')) pedidas.push(r.url().split('/').at(-1)!); });
   for (const [hash, capa] of [
-    ['mapa', 'Centros de donación'], ['albergues', 'Albergues'], ['vias', 'Vías afectadas'], ['alertas', 'Alertas'], ['necesidades', 'Lo que se necesita'],
+    ['mapa', 'Vías afectadas'], ['albergues', 'Albergues'], ['vias', 'Vías afectadas'], ['alertas', 'Alertas'], ['necesidades', 'Lo que se necesita'],
   ] as const) {
     await abrir(hash);
     await expect(page.getByRole('radio', { name: capa })).toBeChecked();
@@ -172,8 +172,13 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   await expect(page.getByRole('region', { name: 'Vías afectadas en Manabí' }).getByRole('listitem').first()).toBeVisible();
 
-  if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
+  // En el teléfono el mapa ya está abierto y se ve sin bajar, con lo que significa cada punto
   await expect(page.locator('.leaflet-container')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Qué significa cada punto' })).toHaveText(/Cerrada.*Con problemas/);
+  if (info.project.name === 'celular') {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect((await page.locator('.leaflet-container').boundingBox())!.y).toBeLessThan(page.viewportSize()!.height / 2);
+  }
   await expect(page.locator('.leaflet-tile-loaded').first()).toBeAttached();
 
   // Los límites: solo los de la provincia elegida
@@ -206,14 +211,19 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   if (info.project.name === 'celular') {
     await page.getByRole('button', { name: /^Ocultar (el )?mapa/ }).click();
     await expect(page.locator('.leaflet-container')).toBeHidden();
+    // Quien ahorra datos decide si lo abre
+    await page.evaluate(() => localStorage.setItem('ayudaec_data_saver', 'on'));
+    await abrir('vias');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Ver mapa' })).toBeVisible();
+    await expect(page.locator('.leaflet-container')).toHaveCount(0);
   }
 });
 
-test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir }, info) => {
+test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir }) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/parroquias/')) pedidas.push(r.url().split('/').at(-1)!); });
   await abrir('alertas');
-  if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
   await expect(page.locator('.leaflet-container')).toBeVisible();
   const zona = page.locator('.leaflet-zona-pane path');
   const alerta = async (titulo: RegExp) => {
@@ -234,7 +244,7 @@ test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir },
   await expect(page.getByText('Lee en la lista a qué lugares se refiere esta alerta.')).toBeVisible();
 });
 
-test('PUB-21 · Ver una alerta del INAMHI con su zona', async ({ page, abrir }, info) => {
+test('PUB-21 · Ver una alerta del INAMHI con su zona', async ({ page, abrir }) => {
   const cuadro = (lat: number, lng: number, lado: number) => [[[lat, lng], [lat + lado, lng], [lat + lado, lng + lado], [lat, lng + lado], [lat, lng]]];
   const hora = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
   const aviso = {
@@ -245,7 +255,6 @@ test('PUB-21 · Ver una alerta del INAMHI con su zona', async ({ page, abrir }, 
   const vencido = { ...aviso, id: 'inamhi-vencido', title: 'Aviso vencido de prueba', expires_at: hora(-1) };
   await page.route('**/api/public/inamhi', (r) => r.fulfill({ json: { source: 'INAMHI', checked_at: hora(0), notices: [aviso, vencido] } }));
   await abrir('alertas');
-  if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
   await expect(page.locator('.leaflet-container')).toBeVisible();
 
   const fila = page.getByRole('button', { name: /Lluvias de prueba/ });
@@ -600,7 +609,7 @@ test('PUB-20 · Consultar mi pedido en privado', async ({ page, abrir, context, 
   await context.setOffline(false);
 });
 
-test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }, info) => {
+test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/rutas/')) pedidas.push(r.url().split('/').at(-1)!); });
   const elegir = async () => {
@@ -608,7 +617,6 @@ test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }, info) => 
     const lista = page.getByRole('region', { name: 'Vías afectadas en Esmeraldas' });
     await lista.getByRole('button', { name: /Esmeraldas.+Quinindé \(E20\)/ }).click();
     await expect(lista.locator('p', { hasText: 'Carretera:' })).toHaveText('Carretera: E20');
-    if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
   };
   const troncal = page.locator('.leaflet-rutas-pane path');
