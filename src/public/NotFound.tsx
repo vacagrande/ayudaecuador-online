@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, LifeBuoy, Map as MapIcon } from 'lucide-react';
+import { LifeBuoy, Map as MapIcon } from 'lucide-react';
 import { Call911 } from './design/ui';
 import './design/tokens.css';
 import './design/components.css';
@@ -36,7 +36,6 @@ export default function NotFound() {
                 <span className="pub-sign__name">Pedir ayuda</span>
                 <span className="pub-sign__sub">Agua, comida, medicinas o techo</span>
               </span>
-              <ArrowRight className="pub-sign__go" size={28} strokeWidth={2.75} aria-hidden="true" />
             </a>
             <a className="pub-btn pub-btn--quiet" href="/#mapa">
               <MapIcon size={22} strokeWidth={2.25} aria-hidden="true" />
