@@ -1479,7 +1479,7 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
   },
   {
     id: 'v-63', category: 'alerta', title: 'Esmeraldas: deslizamientos con viviendas colapsadas',
-    summary: 'Hay al menos ocho personas fallecidas en 26 de Junio (Tripa de Pollo), Colinas del Sol y El Embudo. En San Pedro también colapsó una casa. Las autoridades piden evitar las zonas con riesgo de deslizamiento. En una emergencia, llama al 911.',
+    summary: 'Hay al menos ocho personas fallecidas en 26 de Junio (Tripa de Pollo), Colinas del Sol y El Embudo. En San Pedro también colapsó una casa. Evita las zonas con riesgo de deslizamiento. En una emergencia, llama al 911.',
     province: 'Esmeraldas', city: 'Esmeraldas', address_or_ref: null,
     public_contact: null, operating_hours: null, items_or_capacity: '4 sectores',
     confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
