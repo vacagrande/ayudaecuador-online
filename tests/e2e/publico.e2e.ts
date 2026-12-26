@@ -174,6 +174,7 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
 
   // En el teléfono el mapa ya está abierto y se ve sin bajar, con lo que significa cada punto
   await expect(page.locator('.leaflet-container')).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Puntos clave' }).getByRole('row', { name: /^Cerradas \d+$/ })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Qué significa cada punto' })).toHaveText(/Cerrada.*Con problemas/);
   if (info.project.name === 'celular') {
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -463,7 +464,10 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   await expect(mapa).toBeVisible();
   if (info.project.name === 'celular') expect((await mapa.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height / 2);
   const lista = page.getByRole('region', { name: 'Lluvia prevista' });
-  await expect(lista.getByText('Es un pronóstico, no una alerta oficial.')).toBeVisible();
+  // Debajo del mapa, lo que hay que saber
+  const claves = lista.getByRole('table', { name: 'Puntos clave' });
+  await expect(claves.getByRole('row', { name: /^Lluvia muy alta 1 cantón\. Más en Esmeraldas \(1\)/ })).toBeVisible();
+  await expect(claves.getByText(/^Es un pronóstico, no una alerta oficial/)).toBeVisible();
   await expect(lista.getByRole('listitem').filter({ hasText: 'Muisne' })).toHaveText('Esmeraldas: Muisne');
 
   await page.getByRole('radio', { name: 'Mañana' }).check({ force: true });
