@@ -35,7 +35,7 @@ test('PUB-01 · Portada', async ({ page, abrir }, info) => {
   if (info.project.name === 'celular') await expect(menu.getByRole('link', { name: 'Ayuda' })).toHaveAttribute('aria-current', 'page');
   const situacion = page.getByRole('region', { name: 'Qué está pasando' });
   await situacion.scrollIntoViewIfNeeded();
-  await expect(situacion.getByText('Cargando…')).toBeHidden();
+  await expect(situacion.getByText('Cargando…')).toHaveCount(0);
   await expect(situacion.getByRole('link').first()).toBeVisible();
   await opciones.getByRole('link', { name: /^Necesito ayuda/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Necesito ayuda' })).toBeVisible();
@@ -468,6 +468,8 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   const claves = lista.getByRole('table', { name: 'Puntos clave' });
   await expect(claves.getByRole('row', { name: /^Lluvia muy alta 1 cantón\. Más en Esmeraldas \(1\)/ })).toBeVisible();
   await expect(claves.getByText(/^Es un pronóstico, no una alerta oficial/)).toBeVisible();
+  // El detalle va plegado
+  await lista.locator('summary', { hasText: 'Lluvia muy alta' }).click();
   await expect(lista.getByRole('listitem').filter({ hasText: 'Muisne' })).toHaveText('Esmeraldas: Muisne');
 
   await page.getByRole('radio', { name: 'Mañana' }).check({ force: true });
@@ -475,7 +477,19 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   await expect(lista.getByText('Muisne')).toBeHidden();
 
   // Tocar el mapa lo acerca a esa provincia y dice qué cantón es
-  await page.locator('.pub-rainland path.pub-rain--muy_alto').click();
+  const chone = page.locator('.pub-rainland path.pub-rain--muy_alto');
+  await chone.scrollIntoViewIfNeeded();
+  // El centro de su recuadro cae en el cantón vecino: se busca un punto dentro de Chone, lejos del borde
+  const dentro = await chone.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const toca = (x: number, y: number) => document.elementFromPoint(left + x, top + y) === el;
+    for (let y = 4; y < height; y += 2) for (let x = 4; x < width; x += 2) {
+      if ([[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]].every(([dx, dy]) => toca(x + dx, y + dy))) return { x: left + x, y: top + y };
+    }
+    return null;
+  });
+  expect(dentro).not.toBeNull();
+  await page.mouse.click(dentro!.x, dentro!.y);
   await expect(page.getByRole('img', { name: /^Mapa de la lluvia prevista en Manabí, mañana/ })).toBeVisible();
   await expect(page.getByText('Chone: lluvia muy alta.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todo el país' }).click();
