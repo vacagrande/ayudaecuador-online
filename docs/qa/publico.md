@@ -53,7 +53,7 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Rol:** visitante
 - **Cubre:** `#mapa`, `#vias`, `#albergues`, `#alertas`, `#necesidades`
 - **Pasos:** abrir cada dirección. Cambiar de tema y filtrar por provincia. En el celular, ocultar el mapa y volver a entrar con el ahorro de datos activo. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
-- **Resultado esperado:** cada dirección abre con su tema marcado; lo que se necesita va aparte, con los centros, y `#mapa` abre en las vías. En el celular el mapa ya sale abierto en la primera pantalla; con el ahorro de datos espera un toque en «Ver mapa». En las vías, la leyenda dice qué es cada punto. Encima del mapa dice cuántos lugares no salen en él y cuántas de esas vías están cerradas; «Mira la lista» baja a la lista. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
+- **Resultado esperado:** cada dirección abre con su tema marcado; lo que se necesita va aparte, con los centros, y `#mapa` abre en las vías. En el celular el mapa ya sale abierto en la primera pantalla; con el ahorro de datos espera un toque en «Ver mapa». En las vías, la leyenda dice qué es cada punto. Debajo del mapa, una tabla de puntos clave dice cuántas están cerradas, cuántas con problemas y cuál es el último dato. Encima del mapa dice cuántos lugares no salen en él y cuántas de esas vías están cerradas; «Mira la lista» baja a la lista. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
 
 ## PUB-19 · Ver la zona de una alerta del registro
 
@@ -81,7 +81,7 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Rol:** visitante
 - **Cubre:** `#lluvia`
 - **Pasos:** en la portada, tocar «Lluvia». Cambiar a «Mañana». Tocar un cantón en el mapa. Volver a todo el país y abrir «Donde se espera menos lluvia». Elegir Manabí. Pasar a «Vías» y tocar «Ver y compartir todo lo de Manabí».
-- **Resultado esperado:** la portada dice en una frase cuánta lluvia se espera hoy. En el teléfono el mapa del país sale en la primera mitad de la pantalla y debajo están los cantones por nivel y provincia. Dice que es un pronóstico y no una alerta oficial. Al tocar el mapa o elegir una provincia, el mapa se acerca a ella y dice el nivel del cantón. La provincia se conserva en los otros temas.
+- **Resultado esperado:** la portada dice en una frase cuánta lluvia se espera hoy. En el teléfono el mapa del país sale en la primera mitad de la pantalla y debajo están los puntos clave y luego los cantones por nivel y provincia. Dice que es un pronóstico y no una alerta oficial. Al tocar el mapa o elegir una provincia, el mapa se acerca a ella y dice el nivel del cantón. La provincia se conserva en los otros temas.
 
 ## PUB-09 · Contar que ayudé
 
