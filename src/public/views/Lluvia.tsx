@@ -6,6 +6,8 @@ import { projectLatLng } from '../../data/ecuadorProvinces';
 import { INAMHI_TABLE, RAIN_CUTS, RAIN_LEVELS, type RainLevel } from '../../data/rainLevels';
 import { formatWhen, useRain, type RainDay } from '../data';
 import { Button, OutLink, Skeleton } from '../design/ui';
+import { rainPoints } from '../keyPoints';
+import { KeyPoints } from '../KeyPointsTable';
 
 type Canton = RainDay['cantons'][number];
 interface Drawing { viewBox: { width: number; height: number }; cantons: { province: string; canton: string; path: string }[] }
@@ -17,7 +19,6 @@ const CITIES: [name: string, lat: number, lng: number][] = [
   ['Esmeraldas', 0.95, -79.62], ['Quito', -0.2, -78.5], ['Manta', -0.95, -80.72], ['Guayaquil', -2.19, -79.89], ['Cuenca', -2.9, -79.0], ['Loja', -3.99, -79.2],
 ];
 const key = (c: { province: string; canton: string }) => `${c.province}|${c.canton}`;
-const cantonsIn = (n: number) => `${n} ${n === 1 ? 'cantón' : 'cantones'}`;
 
 let drawing: Promise<Drawing> | null = null;
 const loadDrawing = () => (drawing ??= fetch('/geo/cantones-dibujo.json')
@@ -105,7 +106,6 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
   const label = DAYS[at];
   const by = (level: RainLevel) => day.cantons.filter((c) => c.level === level).sort((a, b) => a.canton.localeCompare(b.canton, 'es'));
   const less = day.cantons.filter((c) => c.level === null).sort((a, b) => a.canton.localeCompare(b.canton, 'es'));
-  const top = RAIN_LEVELS.find((level) => by(level).length);
   const picked = day.cantons.find((c) => key(c) === chosen);
 
   const map = (
@@ -153,9 +153,8 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
         <div className="pub-stack" style={{ gap: '0.375rem' }}>
           <h2 className="pub-h2" id="mapa-lista" tabIndex={-1} aria-live="polite">Lluvia prevista{province && ` en ${province}`}</h2>
           <p className="pub-item__meta">{label}, {dayName(day.date)}</p>
-          <p><strong>{top ? `${LEVEL_LABEL[top]} en ${cantonsIn(by(top).length)}.` : 'Ningún cantón llega al nivel medio.'}</strong></p>
-          <p className="pub-prose">Es un pronóstico, no una alerta oficial. Que se espere poca lluvia no significa que no haya peligro.</p>
         </div>
+        <KeyPoints points={rainPoints(rain.days, at, province)} />
         {rain.alerts.length > 0 && (
           <p className="pub-rainalert">
             <TriangleAlert size={22} strokeWidth={2.25} aria-hidden="true" />
@@ -169,7 +168,7 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
           <p>No tenemos una lectura reciente de las alertas del INAMHI. <OutLink href="https://www.inamhi.gob.ec/">Ver la página del INAMHI</OutLink></p>
         )}
         {RAIN_LEVELS.map((level) => by(level).length > 0 && (
-          <details className="pub-rainlevel" key={level} open={level === top}>
+          <details className="pub-rainlevel" key={level}>
             <summary>
               <span className={`pub-rain__key ${rainColor(level)}`} aria-hidden="true" />
               {LEVEL_LABEL[level]}{province && `: ${range(RAIN_CUTS[province], level)}`}

@@ -6,6 +6,8 @@ import { ItemList } from '../ItemList';
 import { ReviewedStatus } from '../ReviewedStatus';
 import { useOnlineStatus } from '../../components/PWAInstallButton';
 import { MapPanel, useMapMode } from '../MapPanel';
+import { alertPoints, roadPoints, shelterPoints } from '../keyPoints';
+import { KeyPoints } from '../KeyPointsTable';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
 import { resolveDataSaverActive } from '../../lib/dataSaver';
@@ -76,8 +78,8 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
   );
   const hasPoints = !!sorted?.some((i) => i.point);
   const offMap = hasPoints ? sorted!.filter((i) => !i.point).length : 0;
-  const closed = active === 'vias' ? sorted?.filter((i) => i.state?.tone === 'danger').length ?? 0 : 0;
-  const rest = (sorted?.length ?? 0) - closed;
+  const summary = { vias: roadPoints, alertas: alertPoints, albergues: shelterPoints }[active as string];
+  const points = summary && sorted?.length ? summary(sorted, province) : null;
   const hiddenClosed = active === 'vias' && hasPoints ? sorted!.filter((i) => !i.point && i.state?.tone === 'danger').length : 0;
   const notice = offMap > 0 && (
     <p className="pub-map__missing">
@@ -157,10 +159,8 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
           <h2 className="pub-h2" id="mapa-lista" tabIndex={-1} aria-live="polite">
             {spec.label}{province ? ` en ${province}` : near.at && hasPoints ? ' cerca de ti' : ''}
           </h2>
-          {active === 'vias' && !!sorted?.length && (
-            <p><strong>{[closed && `${closed} ${closed === 1 ? 'cerrada' : 'cerradas'}`, rest && `${rest} con problemas`].filter(Boolean).join(', ')}.</strong></p>
-          )}
-          {spec.note && !!sorted?.length && <p className="pub-item__meta pub-prose">{spec.note}</p>}
+          {points && <KeyPoints points={points} />}
+          {!points && spec.note && !!sorted?.length && <p className="pub-item__meta pub-prose">{spec.note}</p>}
           {(active === 'albergues' || active === 'necesidades') && !!sorted?.length && !hasPoints && <p className="pub-item__meta pub-prose">{NO_POINT}</p>}
           {mode !== 'none' && hasPoints && (
             <p className="pub-item__meta">
