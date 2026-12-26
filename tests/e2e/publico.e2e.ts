@@ -231,6 +231,25 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   }
 });
 
+test('PUB-26 · El mapa se encuadra aunque tarde en tener tamaño', async ({ page, abrir }) => {
+  await abrir();
+  // Como en un teléfono lento: el mapa se crea antes de tener dónde dibujarse
+  const tapado = await page.addStyleTag({ content: '.pub-map__canvas { display: none !important; }' });
+  await page.evaluate(() => { window.location.hash = 'vias'; });
+  await expect(page.locator('.leaflet-container')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Vías afectadas' }).getByRole('listitem').first()).toBeVisible();
+  await tapado.evaluate((estilo) => (estilo as HTMLStyleElement).remove());
+
+  const dentro = () => page.evaluate(() => {
+    const mapa = document.querySelector('.leaflet-container')!.getBoundingClientRect();
+    return [...document.querySelectorAll('.leaflet-marker-icon')].filter((punto) => {
+      const p = punto.getBoundingClientRect();
+      return p.right > mapa.left && p.left < mapa.right && p.bottom > mapa.top && p.top < mapa.bottom;
+    }).length;
+  });
+  await expect.poll(dentro, { message: 'los puntos quedan dentro del mapa' }).toBeGreaterThan(2);
+});
+
 test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir }) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/parroquias/')) pedidas.push(r.url().split('/').at(-1)!); });

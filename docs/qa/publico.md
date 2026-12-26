@@ -55,6 +55,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** abrir cada dirección. Cambiar de capa y filtrar por provincia. En el celular, ocultar el mapa y volver a entrar con el ahorro de datos activo. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
 - **Resultado esperado:** cada dirección abre con su capa marcada, y `#mapa` abre en las vías. En el celular el mapa ya sale abierto en la primera pantalla; con el ahorro de datos espera un toque en «Ver mapa». En las vías, la leyenda dice qué es cada punto. Encima del mapa dice cuántos lugares no salen en él y cuántas de esas vías están cerradas; «Mira la lista» baja a la lista. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
 
+## PUB-26 · El mapa se encuadra aunque tarde en tener tamaño
+
+- **Rol:** visitante
+- **Cubre:** `#vias`
+- **Pasos:** abrir «Vías afectadas» en un teléfono lento, donde el mapa se crea antes de tener su tamaño.
+- **Resultado esperado:** el mapa muestra los puntos. No queda en gris ni en una calle cualquiera.
+
 ## PUB-19 · Ver la zona de una alerta del registro
 
 - **Rol:** visitante
